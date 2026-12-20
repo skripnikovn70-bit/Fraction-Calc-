@@ -10,11 +10,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack zip if package.json is missing
+      - name: Unpack zip and commit files to the repo
         run: |
           if [ ! -f package.json ]; then
-            unzip -o ./*.zip
+            unzip -o ./kochcalc*.zip
+            rm -rf kochcalc/.github
             cp -r kochcalc/. .
+            rm -rf kochcalc ./kochcalc*.zip
+            git config user.name "github-actions"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "Unpack project files" || true
+            git push || true
           fi
           ls -la
       - uses: actions/setup-node@v4
@@ -31,14 +38,17 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' $M
           sed -i 's#<activity#<activity android:screenOrientation="portrait"#' $M
+      - name: Set app version
+        run: |
+          sed -i 's/versionCode 1/versionCode 101/; s/versionName "1.0"/versionName "1.0.1"/' android/app/build.gradle
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Rename
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk FractionCalc-1.0-md3.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk FractionCalc-1.0.1-md3.apk
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Fraction Calc 1.0 MD3 (build ${{ github.run_number }})
-          files: FractionCalc-1.0-md3.apk 
+          name: Fraction Calc 1.0.1 MD3 (build ${{ github.run_number }})
+          files: FractionCalc-1.0.1-md3.apk 

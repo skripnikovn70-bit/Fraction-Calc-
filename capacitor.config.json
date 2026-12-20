@@ -1,0 +1,6 @@
+{
+  "appId": "app.h11.calc",
+  "appName": "Fraction Calc",
+  "webDir": "www",
+  "android": { "allowMixedContent": true }
+}
